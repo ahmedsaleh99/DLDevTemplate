@@ -70,7 +70,7 @@ The template includes a CUDA 12.4.1 development image, a VS Code Dev Container c
 
 ## Open in a Dev Container
 
-With Git, Docker, and the [VS Code Dev Containers extension](https://code.visualstudio.com/docs/devcontainers/containers) installed, open the cloned repository in VS Code and run **Dev Containers: Reopen in Container**. The configuration initializes submodules before building the Dockerfile, enables GPU access, and mounts your repository at `/app` so edits persist on the host.
+With Git, Docker, and the [VS Code Dev Containers extension](https://code.visualstudio.com/docs/devcontainers/containers) installed, open the cloned repository in VS Code and run **Dev Containers: Reopen in Container**. The configuration initializes submodules before building the Dockerfile, enables GPU access, and mounts your repository at `/workspaces/<repository-folder-name>` so edits persist on the host.
 
 The host needs a supported NVIDIA GPU, compatible driver, and NVIDIA Container Toolkit configured for Docker. Inside the container, Bash and the base Conda Python interpreter are selected by default. Run the toy example in its terminal:
 
@@ -96,7 +96,7 @@ After changing dependency files or the Dockerfile, run **Dev Containers: Rebuild
 
 In the devcontainer terminal, press Tab for Bash completion and use the Up Arrow or Ctrl+R to recall commands. Bash saves commands to a dedicated Docker volume whenever the prompt returns, so history survives rebuilds.
 
-The container runs as `dev`. On Linux (including Remote SSH), Dev Containers updates this user's UID and GID to match the host account, so files and submodules created under `/app` belong to your host user. The username can differ; numeric UID/GID determine file ownership. Miniforge is installed at `/home/dev/miniforge3`, and `sudo` is available for system package installation.
+The container runs as `dev`. On Linux (including Remote SSH), Dev Containers updates this user's UID and GID to match the host account, so files and submodules created under `WORKSPACE_DIR` belong to your host user. The username can differ; numeric UID/GID determine file ownership. Miniforge is installed at `/home/dev/miniforge3`, and `sudo` is available for system package installation.
 
 After upgrading from the root-based container, repair existing ownership **on the host, from the affected repository root**, before running **Dev Containers: Rebuild Container**:
 
@@ -139,6 +139,10 @@ docker run --rm --gpus all -v "$PWD:/app" dldevtemplate python /app/examples/toy
 
 The example imports the MNIST network from the PyTorch submodule and performs a forward pass, backward pass, and optimizer step on synthetic data using CUDA. It needs no dataset download and fails explicitly if CUDA is unavailable. Building requires no GPU; running requires an NVIDIA GPU supported by the selected PyTorch build, a compatible host driver, and NVIDIA Container Toolkit configured for Docker.
 
+
+The Dev Container automatically uses `/workspaces/${localWorkspaceFolderBasename}` for its Docker build working directory, Git safe-directory paths, bind-mount target, and VS Code workspace folder. For this repository, that is `/workspaces/DLDevTemplate`; no host environment variable is needed. Rebuild the container to apply this change.
+
+Standalone Docker builds default to `/app`, as shown above. To choose another path, pass `--build-arg WORKSPACE_DIR=/workspace` when building and use `/workspace` for the bind-mount target and script path when running.
 
 To open an interactive Bash session:
 
