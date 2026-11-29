@@ -30,6 +30,7 @@
   },
   "mounts": [
     "source=dldevtemplate-codex-${devcontainerId},target=/root/.codex,type=volume",
+    "source=dldevtemplate-bash-history-${devcontainerId},target=/root/.bash-history,type=volume",
     "source=${localEnv:HOME}/.ssh/dldevtemplate-agent,target=/run/host-ssh-agent,type=bind"
   ],
   "remoteEnv": {

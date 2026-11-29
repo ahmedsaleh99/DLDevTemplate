@@ -5,7 +5,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ENV LANG=C.UTF-8 LC_ALL=C.UTF-8
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates curl bzip2 build-essential git make openssh-client tini \
+    bash-completion ca-certificates curl bzip2 build-essential git make openssh-client tini \
     && rm -rf /var/lib/apt/lists/*
 
 ENV PATH=/root/miniforge3/bin:${PATH}
@@ -35,6 +35,9 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     python -m pip install -r requirements-dev.txt
 
 RUN python -c "import torch, torchvision; assert torch.version.cuda == '12.4'"
+
+COPY .devcontainer/bashrc /etc/dldevtemplate-bashrc
+RUN printf '\nsource /etc/dldevtemplate-bashrc\n' >> /root/.bashrc
 
 ENTRYPOINT ["tini", "--"]
 CMD ["/bin/bash"]

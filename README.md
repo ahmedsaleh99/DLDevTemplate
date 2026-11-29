@@ -58,6 +58,8 @@ Run **Dev Containers: Rebuild Container** to apply the mount. Only the agent soc
 
 After changing dependency files or the Dockerfile, run **Dev Containers: Rebuild Container**.
 
+In the devcontainer terminal, press Tab for Bash completion and use the Up Arrow or Ctrl+R to recall commands. Bash saves commands to a dedicated Docker volume whenever the prompt returns, so history survives rebuilds.
+
 The container runs as `root`, following the VisualSync setup. Miniforge uses its default location, `/root/miniforge3`. On Linux, new files created in the mounted repository may be owned by root on the host.
 
 Codex state at `/root/.codex` is stored in a dedicated Docker volume for this Dev Container, so chats, settings, and authentication created inside it survive rebuilds. This uses Codex’s default state location ([official OpenAI documentation](https://learn.chatgpt.com/docs/config-file/environment-variables)). Do not delete the volume if you want to keep that history. Existing history from another container or the host is not copied automatically; back it up before the first rebuild with this configuration.
