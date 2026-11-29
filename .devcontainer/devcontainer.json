@@ -34,13 +34,5 @@
   },
   "mounts": [
     "source=dldevtemplate-codex-${devcontainerId},target=/root/.codex,type=volume"
-  ],
-  "postCreateCommand": [
-    "git",
-    "config",
-    "--global",
-    "--add",
-    "safe.directory",
-    "/app"
   ]
 }

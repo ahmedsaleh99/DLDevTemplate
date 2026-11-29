@@ -8,7 +8,7 @@ You have an experiment idea that combines several open-source models from differ
 
 For example, [VisualSync](https://github.com/stevenlsw/visualsync/blob/main/README.md) brings together models such as SAM2, DEVA, VGGT, CoTracker3, and MASt3R for segmentation, camera pose estimation, tracking, and cross-view correspondence. Its installation instructions specify a setup tested with CUDA 12.4. This is the kind of multi-model research workflow this template aims to support; it does not yet provide a tested VisualSync environment.
 
-DLDevTemplate gives that work a home. Create a repository from this template, add the models as Git submodules, and define their dependencies and setup steps in your own repository. Resolve conflicts manually when needed, then capture the working setup in the Dockerfile and environment files. The goal is to make future setup a single Docker command after cloning the repository, instead of repeating hours of troubleshooting.
+DLDevTemplate gives that work a home. Create a repository from this template, add the models as Git submodules, and define their dependencies and setup steps in your own repository. Resolve conflicts manually when needed, then capture the working setup in the Dockerfile and requirements files. The goal is to make future setup a single Docker command after cloning the repository, instead of repeating hours of troubleshooting.
 
 There is no silver bullet for dependency conflicts. Complex integrations may still require changes to installation scripts or upstream code. This template helps reduce the hassle and preserve the fixes so you and others can reuse them.
 
@@ -24,7 +24,7 @@ Separate project environments keep dependency changes contained; compatibility w
 
 1. Create a new repository from this template for your experiment idea.
 2. Add the open-source model repositories you want to combine as Git submodules.
-3. Define their dependencies in your repository’s environment files and Dockerfile, and choose a suitable CUDA development image.
+3. Define their dependencies in your repository’s requirements files and Dockerfile, and choose a suitable CUDA development image.
 4. Resolve dependency conflicts manually and make any necessary code adjustments. Commit fixes in your own repository or a fork of the affected submodule.
 5. Capture the working setup in Docker and verify that it rebuilds cleanly, so future users can clone the repository with its submodules and launch the experiment environment with one command.
 
@@ -44,6 +44,8 @@ python examples/toy_cuda.py
 
 To check prerequisites separately, run `bash scripts/check_host.sh` on the host. It checks installed tools, Docker access, NVIDIA runtime registration, and driver access to the GPU. It does not install anything or verify the VS Code extension.
 
+For Git over SSH, use an SSH URL for the repository remote and load your key into the host SSH agent with `ssh-add` before opening the container. VS Code Dev Containers forwards the host agent automatically. After rebuilding, run `ssh-add -l` inside the container to check that the host key is available, then run `git ls-remote origin` to verify repository access. See the [VS Code guide to sharing Git credentials](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials).
+
 After changing dependency files or the Dockerfile, run **Dev Containers: Rebuild Container**.
 
 The container runs as `root`, following the VisualSync setup. Miniforge uses its default location, `/root/miniforge3`. On Linux, new files created in the mounted repository may be owned by root on the host.
@@ -59,7 +61,7 @@ make format        # Format and lint
 make tests         # Run tests
 ```
 
-See [Dockerfile](Dockerfile), [requirements.yaml](requirements.yaml), and [Makefile](Makefile) for the current setup.
+See [Dockerfile](Dockerfile), [requirements.txt](requirements.txt), and [Makefile](Makefile) for the current setup.
 
 ## Toy CUDA example
 
