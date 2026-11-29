@@ -2,7 +2,10 @@
   "name": "DLDevTemplate CUDA",
   "build": {
     "dockerfile": "../Dockerfile",
-    "context": ".."
+    "context": "..",
+    "args": {
+      "WORKSPACE_DIR": "/workspaces/${localWorkspaceFolderBasename}"
+    }
   },
   "initializeCommand": [
     "bash",
@@ -13,8 +16,8 @@
     "--gpus",
     "all"
   ],
-  "workspaceMount": "source=${localWorkspaceFolder},target=/app,type=bind",
-  "workspaceFolder": "/app",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/${localWorkspaceFolderBasename},type=bind",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "remoteUser": "dev",
   "customizations": {
     "vscode": {

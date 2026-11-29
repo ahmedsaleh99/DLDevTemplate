@@ -16,11 +16,13 @@ RUN groupadd --gid 1000 dev \
 ENV PATH=/home/dev/miniforge3/bin:${PATH}
 RUN mkdir -p /home/dev/.codex /home/dev/.bash-history \
     && chown -R dev:dev /home/dev
-WORKDIR /app
+ARG WORKSPACE_DIR=/app
+ENV WORKSPACE_DIR=${WORKSPACE_DIR}
+WORKDIR ${WORKSPACE_DIR}
 
 # The dev container bind-mounts these repositories from the host.
-RUN git config --system --add safe.directory /app \
-    && git config --system --add safe.directory '/app/third_party/*'
+RUN git config --system --add safe.directory "${WORKSPACE_DIR}" \
+    && git config --system --add safe.directory "${WORKSPACE_DIR}/third_party/*"
 
 USER dev
 
