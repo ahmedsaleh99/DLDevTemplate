@@ -73,6 +73,13 @@ make format        # Format and lint
 make tests         # Run tests
 ```
 
+If Conda reports `ruff: command not found`, install the development tools into the base environment used by Make:
+
+```bash
+conda run -n base python -m pip install -r requirements-dev.txt
+make tests
+```
+
 See [Dockerfile](Dockerfile), [requirements.txt](requirements.txt), and [Makefile](Makefile) for the current setup.
 
 ## Toy CUDA example
