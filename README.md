@@ -28,6 +28,42 @@ Separate project environments keep dependency changes contained; compatibility w
 4. Resolve dependency conflicts manually and make any necessary code adjustments. Commit fixes in your own repository or a fork of the affected submodule.
 5. Capture the working setup in Docker and verify that it rebuilds cleanly, so future users can clone the repository with its submodules and launch the experiment environment with one command.
 
+## Adding and removing submodules
+
+Run these commands from the repository root. Submodules live under `third_party/`; the parent repository records the exact commit used by each one.
+
+### Add a repository
+
+Replace the URL and `model-name` with the upstream repository and your chosen directory name:
+
+```bash
+git submodule add https://github.com/OWNER/REPOSITORY.git third_party/model-name
+git submodule update --init --recursive third_party/model-name
+git add .gitmodules third_party/model-name
+git commit -m "Add model-name submodule"
+```
+
+Add the model's dependencies and installation steps to the requirements files and Dockerfile as needed, then rebuild the Dev Container. Adding a submodule downloads its source; it does not install its dependencies.
+
+After cloning the parent repository, initialize all pinned submodules with:
+
+```bash
+git submodule update --init --recursive
+```
+
+### Remove a repository
+
+Commit or back up any local work inside the submodule first. Replace `model-name` with the directory to remove:
+
+```bash
+git submodule deinit -- third_party/model-name
+git rm -- third_party/model-name
+git add .gitmodules
+git commit -m "Remove model-name submodule"
+```
+
+These commands remove the checkout and its entry in `.gitmodules`. Git retains the local submodule history under `.git/modules/`; leaving it there is safe. Remove imports, scripts, and dependencies that relied on the removed repository as well. Removing the bundled `third_party/pytorch-examples` submodule also requires updating or removing `examples/toy_cuda.py`, which imports its MNIST model.
+
 ## Current status
 
 The template includes a CUDA 12.4.1 development image, a VS Code Dev Container configuration, Miniforge in its default location, and the official PyTorch examples pinned as a Git submodule. PyTorch 2.6.0 and torchvision 0.21.0 use CUDA 12.4 wheels to match the toolkit. The toy example runs a training step with the upstream MNIST network.

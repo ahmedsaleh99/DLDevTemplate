@@ -14,7 +14,7 @@ WORKDIR /app
 
 # The dev container bind-mounts these repositories from the host.
 RUN git config --system --add safe.directory /app \
-    && git config --system --add safe.directory /app/third_party/pytorch-examples
+    && git config --system --add safe.directory '/app/third_party/*'
 
 # Install the latest Miniforge at its default location.
 RUN curl -fsSL "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-$(uname -m).sh" -o /tmp/miniforge.sh \
