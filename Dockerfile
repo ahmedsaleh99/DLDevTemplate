@@ -14,7 +14,8 @@ RUN groupadd --gid 1000 dev \
     && chmod 0440 /etc/sudoers.d/dev
 
 ENV PATH=/home/dev/miniforge3/bin:${PATH}
-RUN mkdir -p /home/dev/.codex /home/dev/.bash-history \
+ENV HF_HOME=/home/dev/.cache/huggingface
+RUN mkdir -p /home/dev/.codex /home/dev/.bash-history "${HF_HOME}" \
     && chown -R dev:dev /home/dev
 ARG WORKSPACE_DIR=/app
 ENV WORKSPACE_DIR=${WORKSPACE_DIR}

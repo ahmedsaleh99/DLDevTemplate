@@ -108,6 +108,55 @@ This repairs Git metadata and submodule checkouts left by the old container. Rep
 
 Codex state and Bash history keep their existing Docker volume names and are mounted at `/home/dev/.codex` and `/home/dev/.bash-history`. A startup command gives the development user ownership of these volumes, preserving existing data across the user change and future rebuilds. Do not delete the volumes if you want to keep that history.
 
+## Hugging Face login and downloads
+
+The image includes `huggingface_hub` (with the `hf` CLI), Transformers,
+Datasets, Accelerate, and safetensors. Rebuild the Dev Container after pulling
+these dependency changes, then log in from its terminal:
+
+```bash
+hf auth login
+hf auth whoami
+```
+
+Follow the prompt with a Hugging Face access token. Login is needed for gated
+or private repositories; gated models also require access approval on their
+model page. The token and downloaded models/datasets are stored under
+`HF_HOME=/home/dev/.cache/huggingface`, mounted from a dedicated Docker volume.
+They survive container rebuilds for the same workspace, alongside the existing
+Codex login volume. Deleting the volume removes its saved login and cache.
+Use `hf auth logout` to remove saved Hugging Face credentials. See the
+[Hugging Face authentication guide](https://huggingface.co/docs/huggingface_hub/quick-start#authentication).
+
+For standalone Docker sessions, attach a named volume explicitly to preserve
+the login and cache between runs (the container uses UID 1000):
+
+```bash
+docker volume create dldevtemplate-huggingface
+docker run --rm --user root --entrypoint bash \
+  -v dldevtemplate-huggingface:/home/dev/.cache/huggingface \
+  dldevtemplate -c 'chown -R dev:dev /home/dev/.cache/huggingface'
+docker run --rm -it --gpus all -v "$PWD:/app" \
+  -v dldevtemplate-huggingface:/home/dev/.cache/huggingface \
+  dldevtemplate
+# Inside the container:
+hf auth login
+```
+
+## Debugging in VS Code
+
+Rebuild the Dev Container to install the Python Debugger extension and `debugpy`.
+Set a breakpoint, open **Run and Debug**, choose **Python: Current File** or
+**Python: Toy CUDA**, and press **F5**. Both profiles use the selected Python
+interpreter and allow stepping into dependencies and submodules. The CUDA
+profile sets `CUDA_LAUNCH_BLOCKING=1` to make CUDA errors easier to locate;
+this slows execution and only applies to that debug session. Python breakpoints
+debug host-side Python code, rather than individual GPU kernels.
+
+The workspace also enables pytest discovery under `tests`, allowing tests to
+be debugged from VS Code's Testing panel. See the
+[VS Code Python debugging guide](https://code.visualstudio.com/docs/python/debugging).
+
 ## Existing commands
 
 Dependencies are installed into Conda’s base environment by the Dockerfile. Make provides development and Docker commands only; commands assume Bash.
