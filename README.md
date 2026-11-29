@@ -96,9 +96,17 @@ After changing dependency files or the Dockerfile, run **Dev Containers: Rebuild
 
 In the devcontainer terminal, press Tab for Bash completion and use the Up Arrow or Ctrl+R to recall commands. Bash saves commands to a dedicated Docker volume whenever the prompt returns, so history survives rebuilds.
 
-The container runs as `root`, following the VisualSync setup. Miniforge uses its default location, `/root/miniforge3`. On Linux, new files created in the mounted repository may be owned by root on the host.
+The container runs as `dev`. On Linux (including Remote SSH), Dev Containers updates this user's UID and GID to match the host account, so files and submodules created under `/app` belong to your host user. The username can differ; numeric UID/GID determine file ownership. Miniforge is installed at `/home/dev/miniforge3`, and `sudo` is available for system package installation.
 
-Codex state at `/root/.codex` is stored in a dedicated Docker volume for this Dev Container, so chats, settings, and authentication created inside it survive rebuilds. This uses Codex’s default state location ([official OpenAI documentation](https://learn.chatgpt.com/docs/config-file/environment-variables)). Do not delete the volume if you want to keep that history. Existing history from another container or the host is not copied automatically; back it up before the first rebuild with this configuration.
+After upgrading from the root-based container, repair existing ownership **on the host, from the affected repository root**, before running **Dev Containers: Rebuild Container**:
+
+```bash
+sudo chown -R "$(id -u):$(id -g)" .git third_party
+```
+
+This repairs Git metadata and submodule checkouts left by the old container. Repair any other root-owned project files you need to edit as well. Host-side submodule initialization runs before the new container starts, so rebuilding alone cannot repair this existing error. Compare `id -u` and `id -g` on the host and inside the rebuilt container to verify they match.
+
+Codex state and Bash history keep their existing Docker volume names and are mounted at `/home/dev/.codex` and `/home/dev/.bash-history`. A startup command gives the development user ownership of these volumes, preserving existing data across the user change and future rebuilds. Do not delete the volumes if you want to keep that history.
 
 ## Existing commands
 
