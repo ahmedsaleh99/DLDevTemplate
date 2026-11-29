@@ -1,0 +1,46 @@
+{
+  "name": "DLDevTemplate CUDA",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+  "initializeCommand": [
+    "git",
+    "-C",
+    "${localWorkspaceFolder}",
+    "submodule",
+    "update",
+    "--init",
+    "--recursive"
+  ],
+  "runArgs": [
+    "--gpus",
+    "all"
+  ],
+  "workspaceMount": "source=${localWorkspaceFolder},target=/app,type=bind",
+  "workspaceFolder": "/app",
+  "remoteUser": "root",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "openai.chatgpt"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/root/miniforge3/bin/python",
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  },
+  "mounts": [
+    "source=dldevtemplate-codex-${devcontainerId},target=/root/.codex,type=volume"
+  ],
+  "postCreateCommand": [
+    "git",
+    "config",
+    "--global",
+    "--add",
+    "safe.directory",
+    "/app"
+  ]
+}

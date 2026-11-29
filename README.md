@@ -1,79 +1,82 @@
-[![Python Version](https://img.shields.io/badge/python-3.10-blue.svg)](https://www.python.org/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/ahmedsaleh99/MLOpsTemplate/)
+# DLDevTemplate
 
-# MLOpsTemplate
+A template to reduce dependency setup hassle when experimenting with open-source deep learning repositories, using isolated environments that are easier to reproduce.
 
-A starter template for machine learning projects with MLOps best practices.
+## Why this template?
 
-## Prerequisites
+You have an experiment idea that combines several open-source models from different repositories. Each brings its own dependencies, installation assumptions, and CUDA/PyTorch requirements. Before you can test the idea, hours go into making them work together. The next experiment brings another set of repositories, and the same setup work starts again.
 
-Ensure you have the following installed:
+For example, [VisualSync](https://github.com/stevenlsw/visualsync/blob/main/README.md) brings together models such as SAM2, DEVA, VGGT, CoTracker3, and MASt3R for segmentation, camera pose estimation, tracking, and cross-view correspondence. Its installation instructions specify a setup tested with CUDA 12.4. This is the kind of multi-model research workflow this template aims to support; it does not yet provide a tested VisualSync environment.
 
-- [GNU Make](https://www.gnu.org/software/make/) – for build automation  
-- [Miniforge](https://github.com/conda-forge/miniforge) – a minimal conda installer
+DLDevTemplate gives that work a home. Create a repository from this template, add the models as Git submodules, and define their dependencies and setup steps in your own repository. Resolve conflicts manually when needed, then capture the working setup in the Dockerfile and environment files. The goal is to make future setup a single Docker command after cloning the repository, instead of repeating hours of troubleshooting.
 
-## Getting Started
+There is no silver bullet for dependency conflicts. Complex integrations may still require changes to installation scripts or upstream code. This template helps reduce the hassle and preserve the fixes so you and others can reuse them.
 
-### Clone the Repository
+DLDevTemplate is designed to give each research project its own environment:
 
-```bash
-git clone git@github.com:ahmedsaleh99/MLOpsTemplate.git
-cd MLOpsTemplate
-```
+- **Git submodules** pin the upstream model repository to a specific commit.
+- **Docker dev containers** provide a clean workspace with the CUDA development toolkit needed to build model extensions.
+- **Conda** manages Python and dependencies in each container’s base environment, with pip available for packages required by the upstream repositories.
 
-### Set Up the Conda Environment
+Separate project environments keep dependency changes contained; compatibility within each project still needs to be checked. The container also relies on a compatible host NVIDIA driver and GPU.
 
-To create the production environment (main dependencies):
+## Intended workflow
 
-```bash
-make prod-env
-```
+1. Create a new repository from this template for your experiment idea.
+2. Add the open-source model repositories you want to combine as Git submodules.
+3. Define their dependencies in your repository’s environment files and Dockerfile, and choose a suitable CUDA development image.
+4. Resolve dependency conflicts manually and make any necessary code adjustments. Commit fixes in your own repository or a fork of the affected submodule.
+5. Capture the working setup in Docker and verify that it rebuilds cleanly, so future users can clone the repository with its submodules and launch the experiment environment with one command.
 
-Or, to set up the full development environment:
+## Current status
 
-```bash
-make dev-env
-```
+The template includes a CUDA 12.4.1 development image, a VS Code Dev Container configuration, Miniforge in its default location, and the official PyTorch examples pinned as a Git submodule. PyTorch 2.6.0 and torchvision 0.21.0 use CUDA 12.4 wheels to match the toolkit. The toy example runs a training step with the upstream MNIST network.
 
-After setup, activate your environment (replace `[your_env_name]`):
+## Open in a Dev Container
 
-```bash
-conda activate [your_env_name]
-```
+With Git, Docker, and the [VS Code Dev Containers extension](https://code.visualstudio.com/docs/devcontainers/containers) installed, open the cloned repository in VS Code and run **Dev Containers: Reopen in Container**. The configuration initializes submodules before building the Dockerfile, enables GPU access, and mounts your repository at `/app` so edits persist on the host.
 
-## Contribution Guide
-
-### Format and Lint Code
-
-Format and fix linting issues using Ruff:
+The host needs a supported NVIDIA GPU, compatible driver, and NVIDIA Container Toolkit configured for Docker. Inside the container, Bash and the base Conda Python interpreter are selected by default. Run the toy example in its terminal:
 
 ```bash
-make format
+python examples/toy_cuda.py
 ```
 
-### Run Tests
+To check prerequisites separately, run `bash scripts/check_host.sh` on the host. It checks installed tools, Docker access, NVIDIA runtime registration, and driver access to the GPU. It does not install anything or verify the VS Code extension.
 
-Run the test suite:
+After changing dependency files or the Dockerfile, run **Dev Containers: Rebuild Container**.
+
+The container runs as `root`, following the VisualSync setup. Miniforge uses its default location, `/root/miniforge3`. On Linux, new files created in the mounted repository may be owned by root on the host.
+
+Codex state at `/root/.codex` is stored in a dedicated Docker volume for this Dev Container, so chats, settings, and authentication created inside it survive rebuilds. This uses Codex’s default state location ([official OpenAI documentation](https://learn.chatgpt.com/docs/config-file/environment-variables)). Do not delete the volume if you want to keep that history. Existing history from another container or the host is not copied automatically; back it up before the first rebuild with this configuration.
+
+## Existing commands
+
+Dependencies are installed into Conda’s base environment by the Dockerfile. Make provides development and Docker commands only; commands assume Bash.
 
 ```bash
-make tests
+make format        # Format and lint
+make tests         # Run tests
 ```
 
-### Build Docker Image
+See [Dockerfile](Dockerfile), [requirements.yaml](requirements.yaml), and [Makefile](Makefile) for the current setup.
 
-To build a Docker image locally:
+## Toy CUDA example
+
+After cloning this repository, check the host, initialize its pinned submodules, and build the image. This requires Bash, Git, and a running Docker daemon; Conda is installed inside the image.
 
 ```bash
-make docker-build IMAGE_TAG=v1 DOCKER_REG=docker_hub_user
+bash scripts/check_host.sh
+git submodule update --init --recursive
+docker build -t dldevtemplate .
+docker run --rm --gpus all -v "$PWD:/app" dldevtemplate python /app/examples/toy_cuda.py
 ```
 
-To push the built image to Docker Hub:
+The example imports the MNIST network from the PyTorch submodule and performs a forward pass, backward pass, and optimizer step on synthetic data using CUDA. It needs no dataset download and fails explicitly if CUDA is unavailable. Building requires no GPU; running requires an NVIDIA GPU supported by the selected PyTorch build, a compatible host driver, and NVIDIA Container Toolkit configured for Docker.
+
+
+To open an interactive Bash session:
 
 ```bash
-make docker-push IMAGE_TAG=v1 DOCKER_REG=docker_hub_user
+docker run --rm -it --gpus all -v "$PWD:/app" dldevtemplate
 ```
-
-## CI/CD Pipeline
-
-This template uses GitHub Actions for CI/CD. Workflow files are in `.github/workflows/`. The pipeline pulls the Docker image from Docker Hub and runs tests on it. When your environment changes, update and push your Docker image, then update the workflow to use the new image tag.

@@ -1,51 +1,28 @@
-# Ubuntu-based Dockerfile that installs Miniforge explicitly
-FROM ubuntu:22.04
+FROM nvidia/cuda:12.4.1-devel-ubuntu22.04
 
-ARG MINIFORGE_NAME=Miniforge3
-ARG MINIFORGE_VERSION=25.3.1-0
-ARG TARGETPLATFORM
-ARG CONDA_ENV_NAME
-
-ENV CONDA_DIR=/opt/conda
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ENV LANG=C.UTF-8 LC_ALL=C.UTF-8
-ENV PATH=${CONDA_DIR}/bin:${PATH}
 
-
-# Install system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates \
-    wget \
-    bzip2 \
-    tini \
-    build-essential \
-    git \
-    curl \
-    make \
- && apt-get clean && rm -rf /var/lib/apt/lists/*
+    ca-certificates curl bzip2 build-essential git make tini \
+    && rm -rf /var/lib/apt/lists/*
 
-
-# Install Miniforge 
-RUN  wget --no-hsts --quiet https://github.com/conda-forge/miniforge/releases/download/${MINIFORGE_VERSION}/${MINIFORGE_NAME}-${MINIFORGE_VERSION}-Linux-$(uname -m).sh -O /tmp/miniforge.sh && \
-    /bin/bash /tmp/miniforge.sh -b -p ${CONDA_DIR} && \
-    rm /tmp/miniforge.sh && \
-    conda clean --tarballs --index-cache --packages --yes && \
-    find ${CONDA_DIR} -follow -type f -name '*.a' -delete && \
-    find ${CONDA_DIR} -follow -type f -name '*.pyc' -delete && \
-    conda clean --force-pkgs-dirs --all --yes  && \
-    echo ". ${CONDA_DIR}/etc/profile.d/conda.sh && conda activate base" >> /etc/skel/.bashrc && \
-    echo ". ${CONDA_DIR}/etc/profile.d/conda.sh && conda activate base" >> ~/.bashrc
-
-
-
+ENV PATH=/root/miniforge3/bin:${PATH}
+RUN mkdir -p /root/.codex
 WORKDIR /app
-# Copy project files to /app
-COPY ./scripts scripts
-RUN chmod +x ./scripts/install_env.sh
-COPY requirements.yaml requirements.yaml
-COPY requirements-dev.yaml requirements-dev.yaml
-COPY Makefile Makefile
-# Create the conda environment
-RUN make dev-docker
+
+# Install the latest Miniforge at its default location.
+RUN curl -fsSL "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-$(uname -m).sh" -o /tmp/miniforge.sh \
+    && bash /tmp/miniforge.sh -b \
+    && rm /tmp/miniforge.sh \
+    && conda init bash
+
+COPY requirements.yaml requirements-dev.yaml ./
+RUN conda env update -n base --file requirements.yaml \
+    && conda env update -n base --file requirements-dev.yaml \
+    && conda clean --all --yes
+
+RUN python -c "import torch, torchvision; assert torch.version.cuda == '12.4'"
 
 ENTRYPOINT ["tini", "--"]
-CMD [ "/bin/bash" ]
+CMD ["/bin/bash"]
