@@ -44,7 +44,17 @@ python examples/toy_cuda.py
 
 To check prerequisites separately, run `bash scripts/check_host.sh` on the host. It checks installed tools, Docker access, NVIDIA runtime registration, and driver access to the GPU. It does not install anything or verify the VS Code extension.
 
-For Git over SSH, use an SSH URL for the repository remote and load your key into the host SSH agent with `ssh-add` before opening the container. VS Code Dev Containers forwards the host agent automatically. After rebuilding, run `ssh-add -l` inside the container to check that the host key is available, then run `git ls-remote origin` to verify repository access. See the [VS Code guide to sharing Git credentials](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials).
+VS Code Dev Containers automatically copies your host Git configuration and reuses its HTTPS credential helper. Configure your Git name, email, and HTTPS authentication on the host before opening the container; no credential files need to be mounted.
+
+For Git over SSH through VS Code Remote SSH, this project uses the key stored on the remote Linux host. Run this in a terminal on that host before opening the container:
+
+```bash
+bash scripts/prepare_ssh_agent.sh
+```
+
+The script starts a dedicated agent at `~/.ssh/dldevtemplate-agent/agent.sock` and loads `~/.ssh/id_ed25519`. For another key, run `DLDEV_SSH_KEY=/path/to/key bash scripts/prepare_ssh_agent.sh`. Enter its passphrase on the host if prompted. Initialization also runs this script; prepare passphrase-protected keys beforehand to avoid an interactive prompt during startup.
+
+Run **Dev Containers: Rebuild Container** to apply the mount. Only the agent socket directory is mounted; private keys stay on the host. Inside the container, run `ssh-add -l` and `git ls-remote origin` to verify access using your SSH remote URL. Prepare the host agent again after a host reboot. This explicit mount selects the remote host agent instead of a key forwarded from your local computer. See the [VS Code guide to sharing Git credentials](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials).
 
 After changing dependency files or the Dockerfile, run **Dev Containers: Rebuild Container**.
 

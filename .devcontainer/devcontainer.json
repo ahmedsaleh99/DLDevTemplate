@@ -5,13 +5,9 @@
     "context": ".."
   },
   "initializeCommand": [
-    "git",
-    "-C",
-    "${localWorkspaceFolder}",
-    "submodule",
-    "update",
-    "--init",
-    "--recursive"
+    "bash",
+    "-c",
+    "bash scripts/prepare_ssh_agent.sh && git submodule update --init --recursive"
   ],
   "runArgs": [
     "--gpus",
@@ -33,6 +29,13 @@
     }
   },
   "mounts": [
-    "source=dldevtemplate-codex-${devcontainerId},target=/root/.codex,type=volume"
-  ]
+    "source=dldevtemplate-codex-${devcontainerId},target=/root/.codex,type=volume",
+    "source=${localEnv:HOME}/.ssh/dldevtemplate-agent,target=/run/host-ssh-agent,type=bind"
+  ],
+  "remoteEnv": {
+    "SSH_AUTH_SOCK": "/run/host-ssh-agent/agent.sock"
+  },
+  "containerEnv": {
+    "SSH_AUTH_SOCK": "/run/host-ssh-agent/agent.sock"
+  }
 }
