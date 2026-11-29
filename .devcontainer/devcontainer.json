@@ -23,6 +23,7 @@
     "vscode": {
       "extensions": [
         "ms-python.python",
+        "ms-python.debugpy",
         "openai.chatgpt"
       ],
       "settings": {
@@ -34,6 +35,7 @@
   "mounts": [
     "source=dldevtemplate-codex-${devcontainerId},target=/home/dev/.codex,type=volume",
     "source=dldevtemplate-bash-history-${devcontainerId},target=/home/dev/.bash-history,type=volume",
+    "source=dldevtemplate-huggingface-${devcontainerId},target=/home/dev/.cache/huggingface,type=volume",
     "source=${localEnv:HOME}/.ssh/dldevtemplate-agent,target=/run/host-ssh-agent,type=bind"
   ],
   "remoteEnv": {
@@ -44,5 +46,5 @@
   },
   "containerUser": "dev",
   "updateRemoteUserUID": true,
-  "postStartCommand": "sudo chown -R \"$(id -u):$(id -g)\" /home/dev/.codex /home/dev/.bash-history"
+  "postStartCommand": "sudo chown -R \"$(id -u):$(id -g)\" /home/dev/.codex /home/dev/.bash-history /home/dev/.cache/huggingface"
 }

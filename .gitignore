@@ -115,7 +115,9 @@ celerybeat.pid
 *.sage.py
 
 # IDEs and editors
-.vscode/
+.vscode/*
+!.vscode/launch.json
+!.vscode/settings.json
 .idea/
 *.sublime-workspace
 *.sublime-project
