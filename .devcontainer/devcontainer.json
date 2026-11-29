@@ -15,7 +15,7 @@
   ],
   "workspaceMount": "source=${localWorkspaceFolder},target=/app,type=bind",
   "workspaceFolder": "/app",
-  "remoteUser": "root",
+  "remoteUser": "dev",
   "customizations": {
     "vscode": {
       "extensions": [
@@ -23,14 +23,14 @@
         "openai.chatgpt"
       ],
       "settings": {
-        "python.defaultInterpreterPath": "/root/miniforge3/bin/python",
+        "python.defaultInterpreterPath": "/home/dev/miniforge3/bin/python",
         "terminal.integrated.defaultProfile.linux": "bash"
       }
     }
   },
   "mounts": [
-    "source=dldevtemplate-codex-${devcontainerId},target=/root/.codex,type=volume",
-    "source=dldevtemplate-bash-history-${devcontainerId},target=/root/.bash-history,type=volume",
+    "source=dldevtemplate-codex-${devcontainerId},target=/home/dev/.codex,type=volume",
+    "source=dldevtemplate-bash-history-${devcontainerId},target=/home/dev/.bash-history,type=volume",
     "source=${localEnv:HOME}/.ssh/dldevtemplate-agent,target=/run/host-ssh-agent,type=bind"
   ],
   "remoteEnv": {
@@ -38,5 +38,8 @@
   },
   "containerEnv": {
     "SSH_AUTH_SOCK": "/run/host-ssh-agent/agent.sock"
-  }
+  },
+  "containerUser": "dev",
+  "updateRemoteUserUID": true,
+  "postStartCommand": "sudo chown -R \"$(id -u):$(id -g)\" /home/dev/.codex /home/dev/.bash-history"
 }
